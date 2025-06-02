@@ -1,0 +1,30 @@
+[project]
+name = "chrono-tyson"
+version = "0.1.0"
+description = "A lightweight LLM evaluation framework"
+authors = [
+    { name = "Chrono Tyson Team" }
+]
+dependencies = [
+    "pydantic>=2.0",
+    "pyyaml>=6.0",
+    "httpx>=0.25",
+    "rich>=13.0",
+    "typer>=0.9",
+    "openai>=1.0",
+    "anthropic>=0.18",
+    "datasets>=2.0",
+    "sentence-transformers",
+    "rouge-score",
+    "nltk",
+    "jinja2",
+]
+readme = "README.md"
+requires-python = ">=3.9"
+
+[project.scripts]
+llm-eval = "llm_eval.cli:app"
+
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
