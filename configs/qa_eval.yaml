@@ -1,0 +1,35 @@
+name: "Basic QA Assessment"
+description: "A simple evaluation of common knowledge questions"
+
+dataset:
+  type: jsonl
+  path: "./examples/qa_dataset.jsonl"
+  input_field: "question"
+  output_field: "answer"
+
+provider:
+  type: openai
+  model: "gpt-4o-mini"
+  temperature: 0.0
+  max_tokens: 150
+
+prompt_template: "Answer the following question simply and accurately:\n\nQuestion: {input}\nAnswer:"
+
+metrics:
+  - type: exact_match
+    kwargs:
+      normalize: true
+  - type: semantic_similarity
+    kwargs:
+      model_name: "all-MiniLM-L6-v2"
+  - type: bleu
+    kwargs:
+      n_grams: 2
+
+execution:
+  batch_size: 10
+  max_concurrent: 5
+
+output:
+  formats: ["console", "json", "html"]
+  path: "./results"

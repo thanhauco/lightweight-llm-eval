@@ -7,7 +7,13 @@ from .loaders.json_loader import JsonLoader
 from .providers.openai import OpenAIProvider
 from .metrics.exact_match import ExactMatch
 from .metrics.semantic import SemanticSimilarity
+from .metrics.bleu import BleuScore
+from .metrics.rouge import RougeScore
+from .metrics.llm_judge import LLMJudge
 from .reporters.console import ConsoleReporter
+from .reporters.html import HtmlReporter
+from .providers.anthropic import AnthropicProvider
+from .providers.local import LocalProvider
 import os
 
 app = typer.Typer(help="LLM Evaluation Framework")
@@ -45,6 +51,22 @@ def run(
             max_tokens=config.provider.max_tokens,
             **config.provider.kwargs
         )
+    elif config.provider.type == "anthropic":
+        provider = AnthropicProvider(
+            model=config.provider.model,
+            temperature=config.provider.temperature,
+            max_tokens=config.provider.max_tokens,
+            **config.provider.kwargs
+        )
+    elif config.provider.type == "local":
+        provider = LocalProvider(
+            model=config.provider.model,
+            base_url=config.provider.base_url,
+            provider_type=config.provider.kwargs.get("provider_type", "openai-compatible"),
+            temperature=config.provider.temperature,
+            max_tokens=config.provider.max_tokens,
+            **config.provider.kwargs
+        )
     else:
         typer.echo(f"Unsupported provider type: {config.provider.type}", err=True)
         raise typer.Exit(1)
@@ -55,6 +77,19 @@ def run(
             metrics.append(ExactMatch(**m_cfg.kwargs))
         elif m_cfg.type == "semantic_similarity":
             metrics.append(SemanticSimilarity(**m_cfg.kwargs))
+        elif m_cfg.type == "bleu":
+            metrics.append(BleuScore(**m_cfg.kwargs))
+        elif m_cfg.type == "rouge":
+            metrics.append(RougeScore(**m_cfg.kwargs))
+        elif m_cfg.type == "llm_judge":
+            # For LLM judge, we need another provider
+            judge_config = m_cfg.kwargs.get("judge_provider")
+            if judge_config:
+                # Recursive creation or simple default
+                judge_provider = OpenAIProvider(model="gpt-4o")
+            else:
+                judge_provider = provider # Use same provider
+            metrics.append(LLMJudge(judge_provider=judge_provider, **m_cfg.kwargs))
         else:
             typer.echo(f"Warning: Unsupported metric type {m_cfg.type}")
 
@@ -65,13 +100,19 @@ def run(
         reporter = ConsoleReporter()
         reporter.report(report)
         
-        # Save JSON report if requested
         if "json" in config.output.formats:
             os.makedirs(config.output.path, exist_ok=True)
             output_file = os.path.join(config.output.path, f"{config.name.replace(' ', '_').lower()}_results.json")
             with open(output_file, "w") as f:
                 f.write(report.json(indent=2))
-            typer.echo(f"\nFull report saved to: {output_file}")
+            typer.echo(f"JSON report saved to: {output_file}")
+            
+        if "html" in config.output.formats:
+            os.makedirs(config.output.path, exist_ok=True)
+            output_file = os.path.join(config.output.path, f"{config.name.replace(' ', '_').lower()}_report.html")
+            html_reporter = HtmlReporter()
+            html_reporter.report(report, output_file)
+            typer.echo(f"HTML report saved to: {output_file}")
 
     asyncio.run(_run())
 
