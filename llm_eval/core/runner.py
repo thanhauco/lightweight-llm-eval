@@ -92,19 +92,20 @@ class EvalRunner:
 
     def _generate_report(self) -> EvalReport:
         """Aggregate results and generate the final report."""
-        successful = [r for r in self.results if not r.error]
+        successful = [r for r in self.results if not r.error and r.scores]
         summary = {}
         
         if successful:
             metric_names = successful[0].scores.keys()
             for name in metric_names:
-                scores = [r.scores[name] for r in successful]
-                summary[name] = MetricSummary(
-                    mean=statistics.mean(scores),
-                    min=min(scores),
-                    max=max(scores),
-                    std_dev=statistics.stdev(scores) if len(scores) > 1 else 0.0
-                )
+                scores = [r.scores[name] for r in successful if name in r.scores]
+                if scores:
+                    summary[name] = MetricSummary(
+                        mean=statistics.mean(scores),
+                        min=min(scores),
+                        max=max(scores),
+                        std_dev=statistics.stdev(scores) if len(scores) > 1 else 0.0
+                    )
         
         return EvalReport(
             run_name=self.config.name,
