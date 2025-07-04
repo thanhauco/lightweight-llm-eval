@@ -2,9 +2,11 @@ from rich.console import Console
 from rich.table import Table
 from rich.panel import Panel
 from ..core.types import EvalReport
+from ..core.registry import REPORTERS
 import json
 import os
 
+@REPORTERS.register("console")
 class ConsoleReporter:
     """Reporter for presenting results in the console."""
     

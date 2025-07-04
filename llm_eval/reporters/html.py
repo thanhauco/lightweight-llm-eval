@@ -3,7 +3,9 @@ import json
 from datetime import datetime
 from jinja2 import Template
 from ..core.types import EvalReport
+from ..core.registry import REPORTERS
 
+@REPORTERS.register("html")
 class HtmlReporter:
     """Reporter for generating interactive HTML reports."""
     

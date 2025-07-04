@@ -1,18 +1,22 @@
 import asyncio
 import time
+import statistics
+import logging
 from typing import List, Dict, Any, Optional
 from datetime import datetime
-import statistics
 
 from .types import EvalSample, EvalResult, EvalReport, MetricSummary
 from .config import EvalConfig
 from ..loaders.base import DataLoader
 from ..providers.base import LLMProvider
 from ..metrics.base import Metric
+from ..prompts.templates import PromptTemplate
 from rich.progress import Progress, SpinnerColumn, TextColumn, BarColumn, TaskProgressColumn
 
+logger = logging.getLogger(__name__)
+
 class EvalRunner:
-    """Main orchestrator for running evaluations."""
+    """Main orchestrator for running evaluations with robustness."""
     
     def __init__(
         self, 
@@ -26,13 +30,19 @@ class EvalRunner:
         self.provider = provider
         self.metrics = metrics
         self.results: List[EvalResult] = []
+        self.template = PromptTemplate(config.prompt_template)
 
     async def run(self) -> EvalReport:
         """Run the evaluation across all samples."""
         samples = list(self.loader.load())
         total = len(samples)
         
+        # Concurrency control
         semaphore = asyncio.Semaphore(self.config.execution.max_concurrent)
+        
+        # Rate limiting (token/request level - simplified for this framework)
+        # We use a simple Sleep-based rate limiter if rate_limit is set (req/min)
+        interval = 60.0 / self.config.execution.rate_limit if self.config.execution.rate_limit else 0
         
         with Progress(
             SpinnerColumn(),
@@ -43,52 +53,70 @@ class EvalRunner:
         ) as progress:
             task = progress.add_task(f"Evaluating {self.config.name}...", total=total)
             
-            async def evaluate_with_semaphore(sample: EvalSample):
+            async def evaluate_task(sample: EvalSample, index: int):
                 async with semaphore:
-                    result = await self._evaluate_sample(sample)
+                    if interval > 0:
+                        await asyncio.sleep(interval * index / self.config.execution.max_concurrent)
+                    
+                    result = await self._evaluate_sample_with_retry(sample)
                     self.results.append(result)
                     progress.advance(task)
                     return result
 
-            # Run in batches
-            batch_size = self.config.execution.batch_size
-            for i in range(0, total, batch_size):
-                batch = samples[i:i + batch_size]
-                await asyncio.gather(*[evaluate_with_semaphore(s) for s in batch])
+            # Launch all tasks
+            await asyncio.gather(*[evaluate_task(s, i) for i, s in enumerate(samples)])
                 
         return self._generate_report()
 
-    async def _evaluate_sample(self, sample: EvalSample) -> EvalResult:
-        """Evaluate a single sample."""
-        start_time = time.perf_counter()
-        prompt = self.config.prompt_template.format(input=sample.input, **sample.metadata)
+    async def _evaluate_sample_with_retry(self, sample: EvalSample) -> EvalResult:
+        """Evaluate a single sample with retry logic."""
+        attempts = self.config.execution.retry_attempts
+        last_error = None
         
-        try:
-            prediction = await self.provider.generate(prompt)
-            latency = (time.perf_counter() - start_time) * 1000
-            
-            scores = {}
-            for metric in self.metrics:
+        for attempt in range(attempts):
+            try:
+                return await self._evaluate_sample(sample)
+            except Exception as e:
+                last_error = str(e)
+                logger.warning(f"Attempt {attempt + 1}/{attempts} failed for sample {sample.id}: {e}")
+                if attempt < attempts - 1:
+                    await asyncio.sleep(2 ** attempt) # Exponential backoff
+        
+        return EvalResult(
+            sample_id=sample.id,
+            input=sample.input,
+            prediction="",
+            reference=sample.reference,
+            error=f"Failed after {attempts} attempts. Last error: {last_error}",
+            metadata=sample.metadata
+        )
+
+    async def _evaluate_sample(self, sample: EvalSample) -> EvalResult:
+        """Inner evaluation logic for a single sample."""
+        start_time = time.perf_counter()
+        
+        # Format prompt using Jinja2 template
+        prompt = self.template.format(input_text=sample.input, **sample.metadata)
+        
+        prediction = await self.provider.generate(prompt)
+        latency = (time.perf_counter() - start_time) * 1000
+        
+        scores = {}
+        for metric in self.metrics:
+            try:
                 scores[metric.name] = metric.compute(prediction, sample.reference or "")
+            except Exception as e:
+                logger.error(f"Error computing metric {metric.name}: {e}")
                 
-            return EvalResult(
-                sample_id=sample.id,
-                input=sample.input,
-                prediction=prediction,
-                reference=sample.reference,
-                scores=scores,
-                latency_ms=latency,
-                metadata=sample.metadata
-            )
-        except Exception as e:
-            return EvalResult(
-                sample_id=sample.id,
-                input=sample.input,
-                prediction="",
-                reference=sample.reference,
-                error=str(e),
-                metadata=sample.metadata
-            )
+        return EvalResult(
+            sample_id=sample.id,
+            input=sample.input,
+            prediction=prediction,
+            reference=sample.reference,
+            scores=scores,
+            latency_ms=latency,
+            metadata=sample.metadata
+        )
 
     def _generate_report(self) -> EvalReport:
         """Aggregate results and generate the final report."""
@@ -96,7 +124,11 @@ class EvalRunner:
         summary = {}
         
         if successful:
-            metric_names = successful[0].scores.keys()
+            # Get union of all metric names
+            metric_names = set()
+            for r in successful:
+                metric_names.update(r.scores.keys())
+                
             for name in metric_names:
                 scores = [r.scores[name] for r in successful if name in r.scores]
                 if scores:
