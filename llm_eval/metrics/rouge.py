@@ -1,6 +1,8 @@
 from .base import Metric
+from ..core.registry import METRICS
 from typing import Literal
 
+@METRICS.register("rouge")
 class RougeScore(Metric):
     """ROUGE score metric for text overlap."""
     

@@ -1,7 +1,9 @@
 from .base import Metric
+from ..core.registry import METRICS
 from typing import Optional
 import numpy as np
 
+@METRICS.register("semantic_similarity")
 class SemanticSimilarity(Metric):
     """Semantic similarity using sentence embeddings."""
     

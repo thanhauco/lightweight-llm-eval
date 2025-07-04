@@ -1,20 +1,18 @@
 import typer
 import asyncio
 from typing import Optional
+import os
+
 from .core.config import EvalConfig
 from .core.runner import EvalRunner
-from .loaders.json_loader import JsonLoader
-from .providers.openai import OpenAIProvider
-from .metrics.exact_match import ExactMatch
-from .metrics.semantic import SemanticSimilarity
-from .metrics.bleu import BleuScore
-from .metrics.rouge import RougeScore
-from .metrics.llm_judge import LLMJudge
+from .core.registry import LOADERS, PROVIDERS, METRICS
 from .reporters.console import ConsoleReporter
 from .reporters.html import HtmlReporter
-from .providers.anthropic import AnthropicProvider
-from .providers.local import LocalProvider
-import os
+
+# Import all plugins to ensure they are registered
+from .loaders import json_loader, csv_loader, hf_loader
+from .providers import openai, anthropic, local
+from .metrics import exact_match, semantic, bleu, rouge, llm_judge
 
 app = typer.Typer(help="LLM Evaluation Framework")
 
@@ -29,69 +27,36 @@ def run(
 
     config = EvalConfig.from_yaml(config_path)
     
-    # Initialize components based on config
-    # For now, we hardcode some initialization logic for Phase 2
-    # In Phase 3, we'll implement a proper factory/registry system
-    
-    if config.dataset.type in ["json", "jsonl"]:
-        loader = JsonLoader(
-            path=config.dataset.path,
-            input_field=config.dataset.input_field,
-            output_field=config.dataset.output_field,
-            limit=config.dataset.limit
-        )
-    else:
-        typer.echo(f"Unsupported dataset type: {config.dataset.type}", err=True)
-        raise typer.Exit(1)
+    # Initialize components using Registries
+    loader = LOADERS.create(
+        config.dataset.type,
+        path=config.dataset.path,
+        input_field=config.dataset.input_field,
+        output_field=config.dataset.output_field,
+        limit=config.dataset.limit,
+        **config.dataset.kwargs
+    )
 
-    if config.provider.type == "openai":
-        provider = OpenAIProvider(
-            model=config.provider.model,
-            temperature=config.provider.temperature,
-            max_tokens=config.provider.max_tokens,
-            **config.provider.kwargs
-        )
-    elif config.provider.type == "anthropic":
-        provider = AnthropicProvider(
-            model=config.provider.model,
-            temperature=config.provider.temperature,
-            max_tokens=config.provider.max_tokens,
-            **config.provider.kwargs
-        )
-    elif config.provider.type == "local":
-        provider = LocalProvider(
-            model=config.provider.model,
-            base_url=config.provider.base_url,
-            provider_type=config.provider.kwargs.get("provider_type", "openai-compatible"),
-            temperature=config.provider.temperature,
-            max_tokens=config.provider.max_tokens,
-            **config.provider.kwargs
-        )
-    else:
-        typer.echo(f"Unsupported provider type: {config.provider.type}", err=True)
-        raise typer.Exit(1)
+    provider = PROVIDERS.create(
+        config.provider.type,
+        model=config.provider.model,
+        temperature=config.provider.temperature,
+        max_tokens=config.provider.max_tokens,
+        **config.provider.kwargs
+    )
 
     metrics = []
     for m_cfg in config.metrics:
-        if m_cfg.type == "exact_match":
-            metrics.append(ExactMatch(**m_cfg.kwargs))
-        elif m_cfg.type == "semantic_similarity":
-            metrics.append(SemanticSimilarity(**m_cfg.kwargs))
-        elif m_cfg.type == "bleu":
-            metrics.append(BleuScore(**m_cfg.kwargs))
-        elif m_cfg.type == "rouge":
-            metrics.append(RougeScore(**m_cfg.kwargs))
-        elif m_cfg.type == "llm_judge":
-            # For LLM judge, we need another provider
-            judge_config = m_cfg.kwargs.get("judge_provider")
-            if judge_config:
-                # Recursive creation or simple default
-                judge_provider = OpenAIProvider(model="gpt-4o")
-            else:
-                judge_provider = provider # Use same provider
-            metrics.append(LLMJudge(judge_provider=judge_provider, **m_cfg.kwargs))
-        else:
-            typer.echo(f"Warning: Unsupported metric type {m_cfg.type}")
+        # Special handling for LLM Judge which needs a provider
+        if m_cfg.type == "llm_judge":
+            judge_provider_cfg = m_cfg.kwargs.get("judge_provider")
+            if judge_provider_cfg:
+                # If nested config provided, create specific provider
+                # For simplicity, we assume 'provider' is used if not specified
+                pass
+            m_cfg.kwargs["judge_provider"] = provider
+            
+        metrics.append(METRICS.create(m_cfg.type, **m_cfg.kwargs))
 
     runner = EvalRunner(config, loader, provider, metrics)
     

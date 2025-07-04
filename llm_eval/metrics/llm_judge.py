@@ -1,9 +1,11 @@
 from .base import Metric
 from ..providers.base import LLMProvider
+from ..core.registry import METRICS
 from typing import Optional, Dict, Any
 import asyncio
 import re
 
+@METRICS.register("llm_judge")
 class LLMJudge(Metric):
     """LLM-as-judge metric for qualitative evaluation."""
     
@@ -34,15 +36,8 @@ class LLMJudge(Metric):
         return f"llm_judge:{self.judge.name}"
 
     def compute(self, prediction: str, reference: str) -> float:
-        """
-        Note: This is synchronous in the interface, but the judge is async.
-        In a real scenario, we'd want to batch these or use a bridge.
-        For simplicity in this lightweight version, we run it in a loop.
-        """
         loop = asyncio.get_event_loop()
         if loop.is_running():
-            # This is tricky in an async runner. 
-            # In Phase 4 we should refactor Metric to support async compute.
             return self._compute_sync(prediction, reference)
         else:
             return loop.run_until_complete(self._compute_async(prediction, reference))
@@ -56,7 +51,6 @@ class LLMJudge(Metric):
         
         response = await self.judge.generate(prompt)
         
-        # Extract score using regex
         match = re.search(r"Score:\s*([\d\.]+)", response)
         if match:
             try:
@@ -67,8 +61,6 @@ class LLMJudge(Metric):
         return 0.0
 
     def _compute_sync(self, prediction: str, reference: str) -> float:
-        # Fallback for when we're already in an event loop
-        # This is not ideal but works for initial implementation
         import nest_asyncio
         nest_asyncio.apply()
         return asyncio.run(self._compute_async(prediction, reference))

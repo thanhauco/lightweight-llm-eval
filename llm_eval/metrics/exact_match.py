@@ -1,6 +1,9 @@
 from .base import Metric
+from ..core.registry import METRICS
+from typing import List, Optional
 import re
 
+@METRICS.register("exact_match")
 class ExactMatch(Metric):
     """Exact string match metric with normalization options."""
     

@@ -1,6 +1,8 @@
 from .base import Metric
+from ..core.registry import METRICS
 from typing import List, Optional
 
+@METRICS.register("bleu")
 class BleuScore(Metric):
     """BLEU score metric for text similarity."""
     
