@@ -18,12 +18,16 @@ dependencies = [
     "rouge-score",
     "nltk",
     "jinja2",
+    "nest-asyncio",
 ]
 readme = "README.md"
 requires-python = ">=3.9"
 
 [project.scripts]
 llm-eval = "llm_eval.cli:app"
+
+[tool.setuptools]
+packages = ["llm_eval"]
 
 [build-system]
 requires = ["setuptools>=61.0"]
