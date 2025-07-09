@@ -18,6 +18,10 @@ class BleuScore(Metric):
                 nltk.data.find('tokenizers/punkt')
             except LookupError:
                 nltk.download('punkt')
+            try:
+                nltk.data.find('tokenizers/punkt_tab')
+            except LookupError:
+                nltk.download('punkt_tab')
         except ImportError:
             raise ImportError("Please install nltk: pip install nltk")
 

@@ -1,8 +1,10 @@
 import asyncio
 from typing import List, Optional, Dict, Any
 from .base import LLMProvider
+from ..core.registry import PROVIDERS
 import os
 
+@PROVIDERS.register("anthropic")
 class AnthropicProvider(LLMProvider):
     """Provider for Anthropic Messages API."""
     

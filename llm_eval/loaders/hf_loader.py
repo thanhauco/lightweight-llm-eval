@@ -1,7 +1,10 @@
 from typing import Iterator, List, Optional, Any
 from .base import DataLoader
 from ..core.types import EvalSample
+from ..core.registry import LOADERS
 
+@LOADERS.register("hf")
+@LOADERS.register("huggingface")
 class HuggingFaceLoader(DataLoader):
     """Loader for HuggingFace datasets."""
     

@@ -1,9 +1,10 @@
-import asyncio
 from typing import List, Optional, Dict, Any
 from .base import LLMProvider
 from openai import AsyncOpenAI
+from ..core.registry import PROVIDERS
 import os
 
+@PROVIDERS.register("openai")
 class OpenAIProvider(LLMProvider):
     """Provider for OpenAI Chat Completions API."""
     

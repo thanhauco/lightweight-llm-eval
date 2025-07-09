@@ -2,7 +2,10 @@ import json
 from typing import Iterator, List, Optional
 from .base import DataLoader
 from ..core.types import EvalSample
+from ..core.registry import LOADERS
 
+@LOADERS.register("json")
+@LOADERS.register("jsonl")
 class JsonLoader(DataLoader):
     """Loader for JSON and JSONL files."""
     

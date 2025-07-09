@@ -2,7 +2,9 @@ import csv
 from typing import Iterator, List, Optional
 from .base import DataLoader
 from ..core.types import EvalSample
+from ..core.registry import LOADERS
 
+@LOADERS.register("csv")
 class CsvLoader(DataLoader):
     """Loader for CSV files."""
     

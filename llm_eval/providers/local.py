@@ -2,7 +2,9 @@ import asyncio
 import httpx
 from typing import List, Optional, Dict, Any
 from .base import LLMProvider
+from ..core.registry import PROVIDERS
 
+@PROVIDERS.register("local")
 class LocalProvider(LLMProvider):
     """Provider for local models (Ollama, vLLM, etc.) via OpenAI-compatible or custom API."""
     
