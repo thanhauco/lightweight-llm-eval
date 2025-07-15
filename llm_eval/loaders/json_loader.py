@@ -50,10 +50,16 @@ class JsonLoader(DataLoader):
         self._loaded = True
 
     def _parse_item(self, item: dict) -> EvalSample:
+        messages = None
+        if "messages" in item:
+            from ..core.types import Message
+            messages = [Message(**m) for m in item["messages"]]
+            
         return EvalSample(
             input=item.get(self.input_field, ""),
+            messages=messages,
             reference=item.get(self.output_field),
-            metadata={k: v for k, v in item.items() if k not in [self.input_field, self.output_field]}
+            metadata={k: v for k, v in item.items() if k not in [self.input_field, self.output_field, "messages"]}
         )
 
     def load(self) -> Iterator[EvalSample]:

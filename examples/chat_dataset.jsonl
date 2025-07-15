@@ -1,0 +1,2 @@
+{"messages": [{"role": "user", "content": "Hi, I'm Jordan."}, {"role": "assistant", "content": "Hello Jordan! How can I help you today?"}, {"role": "user", "content": "What is my name?"}], "output": "Jordan"}
+{"messages": [{"role": "system", "content": "You are a helpful assistant that only speaks in rhymes."}, {"role": "user", "content": "What is the capital of France?"}], "output": "Paris is the place, with style and grace."}

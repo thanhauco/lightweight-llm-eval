@@ -1,3 +1,4 @@
+import asyncio
 from typing import List, Optional, Dict, Any
 from .base import LLMProvider
 from openai import AsyncOpenAI
@@ -29,9 +30,12 @@ class OpenAIProvider(LLMProvider):
         return f"openai:{self.model}"
 
     async def generate(self, prompt: str, **kwargs) -> str:
+        return await self.generate_messages([{"role": "user", "content": prompt}], **kwargs)
+
+    async def generate_messages(self, messages: List[Dict[str, str]], **kwargs) -> str:
         params = {
             "model": self.model,
-            "messages": [{"role": "user", "content": prompt}],
+            "messages": messages,
             "temperature": kwargs.get("temperature", self.temperature),
             "max_tokens": kwargs.get("max_tokens", self.max_tokens),
             **self.extra_kwargs

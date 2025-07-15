@@ -12,7 +12,7 @@ from .reporters.html import HtmlReporter
 # Import all plugins to ensure they are registered
 from .loaders import json_loader, csv_loader, hf_loader
 from .providers import openai, anthropic, local
-from .metrics import exact_match, semantic, bleu, rouge, llm_judge
+from .metrics import exact_match, semantic, bleu, rouge, llm_judge, code
 
 app = typer.Typer(help="LLM Evaluation Framework")
 

@@ -1,0 +1,2 @@
+{"instruction": "Write a function that returns the first n Fibonacci numbers.", "reference_code": "def fib(n):\n    a, b = 0, 1\n    res = []\n    for _ in range(n):\n        res.append(a)\n        a, b = b, a + b\n    return res"}
+{"instruction": "Write a function to check if a string is a palindrome.", "reference_code": "def is_palindrome(s):\n    return s == s[::-1]"}

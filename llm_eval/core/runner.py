@@ -95,10 +95,15 @@ class EvalRunner:
         """Inner evaluation logic for a single sample."""
         start_time = time.perf_counter()
         
-        # Format prompt using Jinja2 template
-        prompt = self.template.format(input_text=sample.input, **sample.metadata)
-        
-        prediction = await self.provider.generate(prompt)
+        if sample.messages:
+            prediction = await self.provider.generate_messages([m.dict() for m in sample.messages])
+            input_text = sample.messages[-1].content # Use last message as input for result
+        else:
+            # Format prompt using Jinja2 template
+            input_text = sample.input or ""
+            prompt = self.template.format(input_text=input_text, **sample.metadata)
+            prediction = await self.provider.generate(prompt)
+            
         latency = (time.perf_counter() - start_time) * 1000
         
         scores = {}
@@ -110,7 +115,7 @@ class EvalRunner:
                 
         return EvalResult(
             sample_id=sample.id,
-            input=sample.input,
+            input=input_text,
             prediction=prediction,
             reference=sample.reference,
             scores=scores,

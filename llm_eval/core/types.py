@@ -2,10 +2,15 @@ from typing import Any, Dict, List, Optional, Union
 from pydantic import BaseModel, Field
 from datetime import datetime
 
+class Message(BaseModel):
+    role: str # user, assistant, system
+    content: str
+
 class EvalSample(BaseModel):
     """A single input sample for evaluation."""
     id: str = Field(default_factory=lambda: datetime.now().isoformat())
-    input: str
+    input: Optional[str] = None
+    messages: Optional[List[Message]] = None
     reference: Optional[str] = None
     metadata: Dict[str, Any] = Field(default_factory=dict)
 

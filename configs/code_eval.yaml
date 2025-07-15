@@ -1,0 +1,34 @@
+name: "Python Code Generation Eval"
+description: "Verify that model generates valid and runnable python code."
+
+dataset:
+  type: jsonl
+  path: "./examples/code_dataset.jsonl"
+  input_field: "instruction"
+  output_field: "reference_code"
+
+provider:
+  type: openai
+  model: "gpt-4o-mini"
+  temperature: 0.2
+
+prompt_template: |
+  Write a python function to solve the following problem:
+  {input}
+
+  Provide only the code in a python markdown block.
+
+metrics:
+  - type: python_syntax_check
+  - type: code_execution
+  - type: semantic_similarity
+    kwargs:
+      model_name: "all-MiniLM-L6-v2"
+
+execution:
+  batch_size: 5
+  max_concurrent: 3
+
+output:
+  formats: ["console", "html"]
+  path: "./results/code_eval"

@@ -8,6 +8,11 @@ class LLMProvider(ABC):
     async def generate(self, prompt: str, **kwargs) -> str:
         """Generate a completion for a single prompt."""
         pass
+
+    @abstractmethod
+    async def generate_messages(self, messages: List[Dict[str, str]], **kwargs) -> str:
+        """Generate a completion for a list of messages (conversation)."""
+        pass
     
     @abstractmethod
     async def generate_batch(self, prompts: List[str], **kwargs) -> List[str]:

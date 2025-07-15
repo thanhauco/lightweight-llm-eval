@@ -1,0 +1,27 @@
+name: "Multi-turn Chat Evaluation"
+description: "Verify model performance in multi-turn conversations."
+
+dataset:
+  type: jsonl
+  path: "./examples/chat_dataset.jsonl"
+  # Note: Loaders need update to handle 'messages' field explicitly if it exists
+  # Our current JsonLoader already passes extra fields to metadata
+  # But we updated Runner to check 'sample.messages'
+
+provider:
+  type: openai
+  model: "gpt-4o-mini"
+  temperature: 0.7
+
+metrics:
+  - type: semantic_similarity
+  - type: llm_judge
+    kwargs:
+      criteria: "Does the model maintain context of previous messages and provide a helpful response?"
+
+execution:
+  batch_size: 5
+
+output:
+  formats: ["console", "html"]
+  path: "./results/chat_eval"
