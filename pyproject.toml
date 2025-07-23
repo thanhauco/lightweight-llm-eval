@@ -19,6 +19,7 @@ dependencies = [
     "nltk",
     "jinja2",
     "nest-asyncio",
+    "google-generativeai",
 ]
 readme = "README.md"
 requires-python = ">=3.9"

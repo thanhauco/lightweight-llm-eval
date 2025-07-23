@@ -14,7 +14,7 @@ provider:
 
 prompt_template: |
   Write a python function to solve the following problem:
-  {input}
+  {{ input }}
 
   Provide only the code in a python markdown block.
 

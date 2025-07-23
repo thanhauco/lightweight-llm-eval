@@ -11,7 +11,7 @@ from .reporters.html import HtmlReporter
 
 # Import all plugins to ensure they are registered
 from .loaders import json_loader, csv_loader, hf_loader
-from .providers import openai, anthropic, local
+from .providers import openai, anthropic, local, google
 from .metrics import exact_match, semantic, bleu, rouge, llm_judge, code
 
 app = typer.Typer(help="LLM Evaluation Framework")
@@ -19,11 +19,14 @@ app = typer.Typer(help="LLM Evaluation Framework")
 @app.command()
 def run(
     config_path: str = typer.Argument(..., help="Path to evaluation config YAML"),
-    openai_key: Optional[str] = typer.Option(None, "--openai-key", envvar="OPENAI_API_KEY")
+    openai_key: Optional[str] = typer.Option(None, "--openai-key", envvar="OPENAI_API_KEY"),
+    google_key: Optional[str] = typer.Option(None, "--google-key", envvar="GOOGLE_API_KEY")
 ):
     """Run an evaluation based on the provided configuration."""
     if openai_key:
         os.environ["OPENAI_API_KEY"] = openai_key
+    if google_key:
+        os.environ["GOOGLE_API_KEY"] = google_key
 
     config = EvalConfig.from_yaml(config_path)
     

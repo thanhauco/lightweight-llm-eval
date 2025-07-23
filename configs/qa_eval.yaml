@@ -13,7 +13,7 @@ provider:
   temperature: 0.0
   max_tokens: 150
 
-prompt_template: "Answer the following question simply and accurately:\n\nQuestion: {input}\nAnswer:"
+prompt_template: "Answer the following question simply and accurately:\n\nQuestion: {{ input }}\nAnswer:"
 
 metrics:
   - type: exact_match

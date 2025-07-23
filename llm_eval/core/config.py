@@ -39,7 +39,7 @@ class EvalConfig(BaseModel):
     description: Optional[str] = None
     dataset: DatasetConfig
     provider: ProviderConfig
-    prompt_template: str = "{input}"
+    prompt_template: str = "{{ input }}"
     metrics: List[MetricConfig]
     execution: ExecutionConfig = Field(default_factory=ExecutionConfig)
     output: OutputConfig = Field(default_factory=OutputConfig)
