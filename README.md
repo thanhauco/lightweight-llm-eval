@@ -4,7 +4,7 @@ A lightweight, modular, and extensible evaluation framework for Large Language M
 
 ## Features
 
-- **Multiple Providers**: OpenAI (GPT-4, etc.), Anthropic (Claude), and Local models (Ollama, vLLM).
+- **Multiple Providers**: OpenAI, Anthropic, Google Gemini, and Local models (Ollama, vLLM).
 - **Extensible Metrics**: Exact Match, Semantic Similarity, BLEU, ROUGE, and LLM-as-Judge.
 - **Flexible Loaders**: Support for JSON, JSONL, CSV, and HuggingFace datasets.
 - **Async Execution**: Robust batch processing with configurable concurrency and rate limiting.
@@ -46,6 +46,10 @@ metrics:
 ```bash
 export OPENAI_API_KEY=your_key
 llm-eval run configs/qa_eval.yaml
+
+# Or for Gemini
+export GOOGLE_API_KEY=your_key
+llm-eval run configs/gemini_eval.yaml
 ```
 
 ## Advanced Usage

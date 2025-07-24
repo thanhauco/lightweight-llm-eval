@@ -1,0 +1,28 @@
+name: "Gemini Quality Check"
+description: "Verify Gemini performance on common logic and formatting tasks."
+
+dataset:
+  type: jsonl
+  path: "./examples/qa_dataset.jsonl"
+  input_field: "question"
+  output_field: "answer"
+
+provider:
+  type: google
+  model: "gemini-1.5-flash"
+  temperature: 0.1
+
+prompt_template: "Solve the following: {{ input }}"
+
+metrics:
+  - type: semantic_similarity
+  - type: bleu
+    kwargs:
+      n_grams: 2
+
+execution:
+  max_concurrent: 2
+
+output:
+  formats: ["console", "html"]
+  path: "./results/gemini_eval"
