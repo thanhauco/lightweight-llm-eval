@@ -11,6 +11,56 @@ A lightweight, modular, and extensible evaluation framework for Large Language M
 - **Rich Reporting**: Beautiful console output and interactive HTML reports with charts.
 - **YAML Configuration**: Clean, declarative evaluation definitions.
 
+## Architecture
+
+Chrono Tyson uses a modular, plugin-based architecture centered around a global Registry system. This ensures that every component—from data loaders to metrics—is easily interchangeable and extensible.
+
+### High-Level System Design
+
+```mermaid
+graph TD
+    CLI[CLI / User Input] --> Runner[Eval Runner]
+    Config[YAML Config] --> Runner
+
+    subgraph Components
+        Runner --> Loaders[Data Loaders]
+        Runner --> Providers[LLM Providers]
+        Runner --> Metrics[Evaluation Metrics]
+    end
+
+    Loaders --> JSON[JSONL / CSV]
+    Loaders --> HF[HuggingFace]
+
+    Providers --> OpenAI[OpenAI / Gemini]
+    Providers --> Local[Ollama / vLLM]
+
+    Metrics --> Qual[Exact / Semantic]
+    Metrics --> LLMJ[LLM-as-Judge]
+
+    Runner --> Reports[Reporters]
+    Reports --> HTML[Interactive HTML]
+    Reports --> Terminal[Rich Console]
+```
+
+### Evaluation Lifecycle
+
+```mermaid
+sequenceDiagram
+    participant U as User (CLI)
+    participant R as Eval Runner
+    participant L as Loader
+    participant P as Provider
+    participant M as Metrics
+
+    U->>R: Load Config & Initialize
+    R->>L: Fetch Eval Samples
+    loop For each sample
+        R->>P: Generate Completion (with retry)
+        R->>M: Compute Scores
+    end
+    R->>U: Generate Final Report (Console/HTML)
+```
+
 ## Quick Start
 
 ### Installation
