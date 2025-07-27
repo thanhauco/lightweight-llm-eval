@@ -1,9 +1,9 @@
 [project]
-name = "chrono-tyson"
+name = "lightweight-llm-eval"
 version = "0.1.0"
 description = "A lightweight LLM evaluation framework"
 authors = [
-    { name = "Chrono Tyson Team" }
+    { name = "Thanh Vu" }
 ]
 dependencies = [
     "pydantic>=2.0",

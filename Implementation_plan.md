@@ -1,6 +1,6 @@
-# Implementation Plan: Chrono Tyson LLM Eval Framework
+# Implementation Plan: Lightweight LLM Eval Framework
 
-This document outlines the phased development of the **Chrono Tyson** LLM Evaluation Framework, a lightweight and extensible tool for benchmarking Large Language Models.
+This document outlines the phased development of the **Lightweight LLM Eval** Framework, a lightweight and extensible tool for benchmarking Large Language Models.
 
 ## Phase 1: Foundation & Data Modeling
 

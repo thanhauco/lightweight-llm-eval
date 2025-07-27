@@ -1,4 +1,4 @@
-# Chrono Tyson (LLM Eval)
+# Lightweight LLM Eval
 
 A lightweight, modular, and extensible evaluation framework for Large Language Models.
 
@@ -13,7 +13,7 @@ A lightweight, modular, and extensible evaluation framework for Large Language M
 
 ## Architecture
 
-Chrono Tyson uses a modular, plugin-based architecture centered around a global Registry system. This ensures that every component—from data loaders to metrics—is easily interchangeable and extensible.
+Lightweight LLM Eval uses a modular, plugin-based architecture centered around a global Registry system. This ensures that every component—from data loaders to metrics—is easily interchangeable and extensible.
 
 ### High-Level System Design
 
