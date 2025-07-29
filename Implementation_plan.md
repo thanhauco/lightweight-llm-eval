@@ -41,6 +41,14 @@ This document outlines the phased development of the **Lightweight LLM Eval** Fr
 - [x] **Environment Integration**: Add CLI flags and secret management for multiple API keys.
 - [x] **Final Polish**: Comprehensive README update and example configurations for all scenarios.
 
+## Phase 7: Advanced Governance & RAG Specialization
+
+- [ ] **Completion Caching**: Implement SQLite-based caching to avoid redundant API calls and save costs.
+- [ ] **Cost & Token Estimation**: Add real-time tracking and pre-run estimation for token usage and USD costs.
+- [ ] **RAG Metrics**: Implement Faithfulness and Context Precision metrics for specialized RAG evaluation.
+- [ ] **Prompt Perturbation**: Automated robustness testing via input variants (typos, casing, etc.).
+- [ ] **Interactive Dashboard**: A live terminal-based progress board for real-time monitoring.
+
 ---
 
-_Created and maintained by Thanh Vu <thanhauco@gmail.com>_
+\_Created and maintained by Thanh Vu
