@@ -11,7 +11,7 @@ class PythonSyntaxCheck(Metric):
     def name(self) -> str:
         return "python_syntax_valid"
 
-    def compute(self, prediction: str, reference: str) -> float:
+    def compute(self, prediction: str, reference: str, **kwargs) -> float:
         try:
             # Extract code from markdown if present
             code = self._extract_code(prediction)
@@ -40,7 +40,7 @@ class CodeExecution(Metric):
     def name(self) -> str:
         return "code_execution_pass"
 
-    def compute(self, prediction: str, reference: str) -> float:
+    def compute(self, prediction: str, reference: str, **kwargs) -> float:
         """
         Note: Executing arbitrary code is DANGEROUS. 
         In a production eval framework, this should run in a sandbox (Docker/gVisor).

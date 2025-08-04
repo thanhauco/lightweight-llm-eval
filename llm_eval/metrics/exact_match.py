@@ -15,7 +15,7 @@ class ExactMatch(Metric):
     def name(self) -> str:
         return "exact_match"
 
-    def compute(self, prediction: str, reference: str) -> float:
+    def compute(self, prediction: str, reference: str, **kwargs) -> float:
         if not reference:
             return 0.0
             

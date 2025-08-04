@@ -35,7 +35,7 @@ class LLMJudge(Metric):
     def name(self) -> str:
         return f"llm_judge:{self.judge.name}"
 
-    def compute(self, prediction: str, reference: str) -> float:
+    def compute(self, prediction: str, reference: str, **kwargs) -> float:
         loop = asyncio.get_event_loop()
         if loop.is_running():
             return self._compute_sync(prediction, reference)

@@ -17,7 +17,7 @@ class SemanticSimilarity(Metric):
     def name(self) -> str:
         return f"semantic_similarity:{self.model_name}"
 
-    def compute(self, prediction: str, reference: str) -> float:
+    def compute(self, prediction: str, reference: str, **kwargs) -> float:
         if not reference or not prediction:
             return 0.0
             

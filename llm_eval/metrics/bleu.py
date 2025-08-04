@@ -29,7 +29,7 @@ class BleuScore(Metric):
     def name(self) -> str:
         return f"bleu-{self.n_grams}"
 
-    def compute(self, prediction: str, reference: str) -> float:
+    def compute(self, prediction: str, reference: str, **kwargs) -> float:
         if not reference or not prediction:
             return 0.0
             

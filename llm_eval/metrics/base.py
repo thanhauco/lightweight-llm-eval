@@ -11,7 +11,7 @@ class Metric(ABC):
         pass
 
     @abstractmethod
-    def compute(self, prediction: str, reference: str) -> float:
+    def compute(self, prediction: str, reference: str, **kwargs) -> float:
         """Compute the metric score for a single sample."""
         pass
 
