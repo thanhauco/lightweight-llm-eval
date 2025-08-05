@@ -11,6 +11,8 @@ from ..loaders.base import DataLoader
 from ..providers.base import LLMProvider
 from ..metrics.base import Metric
 from ..prompts.templates import PromptTemplate
+from .cache import CompletionCache
+from .cost import CostTracker
 from rich.progress import Progress, SpinnerColumn, TextColumn, BarColumn, TaskProgressColumn
 
 logger = logging.getLogger(__name__)
@@ -31,6 +33,8 @@ class EvalRunner:
         self.metrics = metrics
         self.results: List[EvalResult] = []
         self.template = PromptTemplate(config.prompt_template)
+        self.cache = CompletionCache()
+        self.cost_tracker = CostTracker()
 
     async def run(self) -> EvalReport:
         """Run the evaluation across all samples."""
@@ -99,17 +103,31 @@ class EvalRunner:
             prediction = await self.provider.generate_messages([m.dict() for m in sample.messages])
             input_text = sample.messages[-1].content # Use last message as input for result
         else:
-            # Format prompt using Jinja2 template
             input_text = sample.input or ""
             prompt = self.template.format(input_text=input_text, **sample.metadata)
-            prediction = await self.provider.generate(prompt)
+            
+            # Check Cache
+            cached_res = self.cache.get(self.provider.name, self.provider.model, prompt)
+            if cached_res:
+                prediction = cached_res
+            else:
+                prediction = await self.provider.generate(prompt)
+                self.cache.set(self.provider.name, self.provider.model, prompt, prediction)
             
         latency = (time.perf_counter() - start_time) * 1000
+        
+        # Track simulated usage (Real usage would come from provider response mapping)
+        # For now we use rough estimation techniques
+        self.cost_tracker.add_usage(
+            self.provider.name, 
+            len(str(sample.input or "").split()) * 2, # Estimated tokens
+            len(prediction.split()) * 2
+        )
         
         scores = {}
         for metric in self.metrics:
             try:
-                scores[metric.name] = metric.compute(prediction, sample.reference or "")
+                scores[metric.name] = metric.compute(prediction, sample.reference or "", metadata=sample.metadata)
             except Exception as e:
                 logger.error(f"Error computing metric {metric.name}: {e}")
                 
@@ -151,5 +169,6 @@ class EvalRunner:
             summary=summary,
             total_samples=len(self.results),
             successful_samples=len(successful),
-            total_latency_ms=sum(r.latency_ms for r in self.results)
+            total_latency_ms=sum(r.latency_ms for r in self.results),
+            total_tokens=self.cost_tracker.get_summary()
         )
