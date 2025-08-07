@@ -12,7 +12,7 @@ from .reporters.html import HtmlReporter
 # Import all plugins to ensure they are registered
 from .loaders import json_loader, csv_loader, hf_loader
 from .providers import openai, anthropic, local, google
-from .metrics import exact_match, semantic, bleu, rouge, llm_judge, code
+from .metrics import exact_match, semantic, bleu, rouge, llm_judge, code, rag
 
 app = typer.Typer(help="LLM Evaluation Framework")
 
@@ -50,14 +50,9 @@ def run(
 
     metrics = []
     for m_cfg in config.metrics:
-        # Special handling for LLM Judge which needs a provider
-        if m_cfg.type == "llm_judge":
-            judge_provider_cfg = m_cfg.kwargs.get("judge_provider")
-            if judge_provider_cfg:
-                # If nested config provided, create specific provider
-                # For simplicity, we assume 'provider' is used if not specified
-                pass
-            m_cfg.kwargs["judge_provider"] = provider
+        # Special handling for metrics that need a judge
+        if m_cfg.type in ["llm_judge", "faithfulness", "context_precision"]:
+            m_cfg.kwargs["judge"] = provider # Use current provider as judge for simplicity
             
         metrics.append(METRICS.create(m_cfg.type, **m_cfg.kwargs))
 
@@ -93,6 +88,44 @@ def validate(config_path: str):
     except Exception as e:
         typer.echo(f"Invalid config: {e}", err=True)
         raise typer.Exit(1)
+
+@app.command()
+def verify(
+    results_path: str = typer.Argument(..., help="Path to results JSON"),
+    thresholds_path: str = typer.Argument(..., help="Path to thresholds YAML/JSON")
+):
+    """Verify evaluation results against provided thresholds (CI/CD utility)."""
+    import json
+    import yaml
+    
+    with open(results_path, "r") as f:
+        results = json.load(f)
+    
+    with open(thresholds_path, "r") as f:
+        if thresholds_path.endswith(".yaml") or thresholds_path.endswith(".yml"):
+            thresholds = yaml.safe_load(f)
+        else:
+            thresholds = json.load(f)
+            
+    summary = results.get("summary", {})
+    failed = []
+    
+    for metric, min_score in thresholds.items():
+        if metric not in summary:
+            typer.echo(f"Warning: Metric '{metric}' not found in results.", err=True)
+            continue
+            
+        actual_score = summary[metric]["mean"]
+        if actual_score < min_score:
+            failed.append(f"{metric}: expected >= {min_score}, got {actual_score:.4f}")
+            
+    if failed:
+        typer.echo("❌ Verification failed:")
+        for msg in failed:
+            typer.echo(f"  - {msg}")
+        raise typer.Exit(1)
+    else:
+        typer.echo("✅ All metrics passed thresholds!")
 
 if __name__ == "__main__":
     app()
