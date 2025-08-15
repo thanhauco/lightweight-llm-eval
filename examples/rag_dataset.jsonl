@@ -1,0 +1,2 @@
+{"question": "How do I install the framework?", "context": "To install Lightweight LLM Eval, run 'pip install -e .' in the terminal.", "answer": "pip install -e ."}
+{"question": "What databases does it support for caching?", "context": "The framework uses a local SQLite database named .eval_cache.db for persistent completion caching.", "answer": "SQLite"}

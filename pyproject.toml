@@ -20,6 +20,8 @@ dependencies = [
     "jinja2",
     "nest-asyncio",
     "google-generativeai",
+    "fastapi",
+    "uvicorn",
 ]
 readme = "README.md"
 requires-python = ">=3.9"

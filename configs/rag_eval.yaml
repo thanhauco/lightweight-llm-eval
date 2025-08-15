@@ -1,0 +1,31 @@
+name: "RAG Quality Evaluation"
+description: "Benchmarking RAG performance with faithfulness and context precision."
+
+dataset:
+  type: jsonl
+  path: "./examples/rag_dataset.jsonl"
+  input_field: "question"
+  output_field: "answer"
+
+provider:
+  type: openai
+  model: "gpt-4o-mini"
+  temperature: 0.0
+
+prompt_template: |
+  Use the following context to answer the question.
+  Context: {{ metadata.context }}
+  Question: {{ input }}
+  Answer:
+
+metrics:
+  - type: faithfulness
+  - type: context_precision
+  - type: exact_match
+
+execution:
+  max_concurrent: 2
+
+output:
+  formats: ["console", "html"]
+  path: "./results/rag_eval"
