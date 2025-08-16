@@ -13,6 +13,7 @@ from ..metrics.base import Metric
 from ..prompts.templates import PromptTemplate
 from .cache import CompletionCache
 from .cost import CostTracker
+from .perturbation import PromptPerturber
 from rich.progress import Progress, SpinnerColumn, TextColumn, BarColumn, TaskProgressColumn
 
 logger = logging.getLogger(__name__)
@@ -38,8 +39,25 @@ class EvalRunner:
 
     async def run(self) -> EvalReport:
         """Run the evaluation across all samples."""
-        samples = list(self.loader.load())
-        total = len(samples)
+        base_samples = list(self.loader.load())
+        
+        final_samples = []
+        if self.config.perturbation.enabled:
+            for sample in base_samples:
+                final_samples.append(sample) # Original
+                for method in self.config.perturbation.methods:
+                    for i in range(self.config.perturbation.samples_per_perturbation):
+                        perturbed_input = PromptPerturber.perturb(sample.input or "", method)
+                        # Create clone with perturbed input
+                        p_sample = sample.copy(deep=True)
+                        p_sample.input = perturbed_input
+                        p_sample.id = f"{sample.id}-perturb-{method}-{i}"
+                        p_sample.metadata["perturbation_method"] = method
+                        final_samples.append(p_sample)
+        else:
+            final_samples = base_samples
+
+        total = len(final_samples)
         
         # Concurrency control
         semaphore = asyncio.Semaphore(self.config.execution.max_concurrent)
@@ -68,7 +86,7 @@ class EvalRunner:
                     return result
 
             # Launch all tasks
-            await asyncio.gather(*[evaluate_task(s, i) for i, s in enumerate(samples)])
+            await asyncio.gather(*[evaluate_task(s, i) for i, s in enumerate(final_samples)])
                 
         return self._generate_report()
 
