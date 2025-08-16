@@ -31,8 +31,13 @@ class ExecutionConfig(BaseModel):
     retry_attempts: int = 3
 
 class OutputConfig(BaseModel):
-    formats: List[str] = ["console", "json"]
     path: str = "./results"
+    formats: List[str] = ["console"]
+
+class PerturbationConfig(BaseModel):
+    enabled: bool = False
+    methods: List[str] = ["typo", "lowercase", "noise"]
+    samples_per_perturbation: int = 1
 
 class EvalConfig(BaseModel):
     name: str
@@ -43,6 +48,7 @@ class EvalConfig(BaseModel):
     metrics: List[MetricConfig]
     execution: ExecutionConfig = Field(default_factory=ExecutionConfig)
     output: OutputConfig = Field(default_factory=OutputConfig)
+    perturbation: PerturbationConfig = Field(default_factory=PerturbationConfig)
 
     @classmethod
     def from_yaml(cls, path: str) -> "EvalConfig":
