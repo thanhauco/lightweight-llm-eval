@@ -14,7 +14,9 @@ from ..prompts.templates import PromptTemplate
 from .cache import CompletionCache
 from .cost import CostTracker
 from .perturbation import PromptPerturber
+from ..reporters.dashboard import LiveDashboard
 from rich.progress import Progress, SpinnerColumn, TextColumn, BarColumn, TaskProgressColumn
+from rich.live import Live
 
 logger = logging.getLogger(__name__)
 
@@ -62,19 +64,12 @@ class EvalRunner:
         # Concurrency control
         semaphore = asyncio.Semaphore(self.config.execution.max_concurrent)
         
-        # Rate limiting (token/request level - simplified for this framework)
-        # We use a simple Sleep-based rate limiter if rate_limit is set (req/min)
+        # Rate limiting
         interval = 60.0 / self.config.execution.rate_limit if self.config.execution.rate_limit else 0
         
-        with Progress(
-            SpinnerColumn(),
-            TextColumn("[progress.description]{task.description}"),
-            BarColumn(),
-            TaskProgressColumn(),
-            transient=True
-        ) as progress:
-            task = progress.add_task(f"Evaluating {self.config.name}...", total=total)
-            
+        dashboard = LiveDashboard(self.config.name, total)
+        
+        with Live(dashboard.get_renderable(), refresh_per_second=4, transient=True) as live:
             async def evaluate_task(sample: EvalSample, index: int):
                 async with semaphore:
                     if interval > 0:
@@ -82,7 +77,8 @@ class EvalRunner:
                     
                     result = await self._evaluate_sample_with_retry(sample)
                     self.results.append(result)
-                    progress.advance(task)
+                    dashboard.update(result)
+                    live.update(dashboard.get_renderable())
                     return result
 
             # Launch all tasks
