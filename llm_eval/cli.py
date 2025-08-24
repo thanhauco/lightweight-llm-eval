@@ -127,5 +127,14 @@ def verify(
     else:
         typer.echo("✅ All metrics passed thresholds!")
 
+@app.command()
+def review(
+    results_path: str = typer.Argument(..., help="Path to evaluation results JSON")
+):
+    """Launch the interactive result reviewer (local web UI)."""
+    from .reporters.ui import run_ui
+    typer.echo(f"Starting review UI for: {results_path}")
+    run_ui(results_path)
+
 if __name__ == "__main__":
     app()
