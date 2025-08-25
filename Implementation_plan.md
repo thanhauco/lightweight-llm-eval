@@ -43,11 +43,11 @@ This document outlines the phased development of the **Lightweight LLM Eval** Fr
 
 ## Phase 7: Advanced Governance & RAG Specialization
 
-- [ ] **Completion Caching**: Implement SQLite-based caching to avoid redundant API calls and save costs.
-- [ ] **Cost & Token Estimation**: Add real-time tracking and pre-run estimation for token usage and USD costs.
-- [ ] **RAG Metrics**: Implement Faithfulness and Context Precision metrics for specialized RAG evaluation.
-- [ ] **Prompt Perturbation**: Automated robustness testing via input variants (typos, casing, etc.).
-- [ ] **Interactive Dashboard**: A live terminal-based progress board for real-time monitoring.
+- [x] **Completion Caching**: Implement SQLite-based caching to avoid redundant API calls and save costs.
+- [x] **Cost & Token Estimation**: Add real-time tracking and pre-run estimation for token usage and USD costs.
+- [x] **RAG Metrics**: Implement Faithfulness and Context Precision metrics for specialized RAG evaluation.
+- [x] **Prompt Perturbation**: Automated robustness testing via input variants (typos, casing, etc.).
+- [x] **Interactive Dashboard**: A live terminal-based progress board for real-time monitoring.
 
 ---
 
