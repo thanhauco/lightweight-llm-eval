@@ -8,7 +8,12 @@ A lightweight, modular, and extensible evaluation framework for Large Language M
 - **Extensible Metrics**: Exact Match, Semantic Similarity, BLEU, ROUGE, and LLM-as-Judge.
 - **Flexible Loaders**: Support for JSON, JSONL, CSV, and HuggingFace datasets.
 - **Async Execution**: Robust batch processing with configurable concurrency and rate limiting.
-- **Rich Reporting**: Beautiful console output and interactive HTML reports with charts.
+- **Completion Caching**: SQLite-backed persistent cache to eliminate redundant API costs.
+- **Robustness Testing**: Automated prompt perturbation (typos, casing, noise) to test model stability.
+- **RAG Specialized**: First-class support for Faithfulness and Context Precision metrics.
+- **Governance**: Integrated token usage and USD cost tracking for major providers.
+- **Rich Reporting**: Interactive terminal dashboards and HTML reports with charts.
+- **Interactive Review**: Local Web UI for manual result auditing and grading.
 - **YAML Configuration**: Clean, declarative evaluation definitions.
 
 ## Architecture
@@ -124,6 +129,46 @@ provider:
   type: local
   model: "llama3"
   base_url: "http://localhost:11434/v1"
+```
+
+### RAG Evaluation
+
+Measure hallucinations and context grounding:
+
+```yaml
+dataset:
+  path: "./examples/rag_dataset.jsonl" # Must include 'context' field
+metrics:
+  - type: faithfulness
+  - type: context_precision
+```
+
+### Robustness & Perturbation
+
+Test how your model handles messy inputs:
+
+```yaml
+perturbation:
+  enabled: true
+  methods: ["typo", "lowercase"]
+  samples_per_perturbation: 2
+```
+
+### CI/CD Verification
+
+Validate results against a threshold file in your pipeline:
+
+```bash
+# thresholds.yaml: { "exact_match": 0.85, "semantic_similarity": 0.9 }
+llm-eval verify results/my_run_results.json thresholds.yaml
+```
+
+### Interactive Review UI
+
+Audit model outputs manually via a local web interface:
+
+```bash
+llm-eval review results/my_run_results.json
 ```
 
 ## Project Structure
