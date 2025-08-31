@@ -21,6 +21,10 @@ class Registry:
             raise ValueError(f"'{key}' not found in {self.name} registry. Available: {list(self._registry.keys())}")
         return self._registry[key]
 
+    def list(self) -> list:
+        """List all registered keys."""
+        return list(self._registry.keys())
+
     def create(self, key: str, **kwargs) -> Any:
         cls = self.get(key)
         try:

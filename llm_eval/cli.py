@@ -14,7 +14,28 @@ from .loaders import json_loader, csv_loader, hf_loader
 from .providers import openai, anthropic, local, google
 from .metrics import exact_match, semantic, bleu, rouge, llm_judge, code, rag
 
-app = typer.Typer(help="LLM Evaluation Framework")
+app = typer.Typer(help="Lightweight LLM Eval Framework")
+
+@app.command()
+def list_providers():
+    """List all registered LLM providers."""
+    typer.echo("Registered Providers:")
+    for key in PROVIDERS.list():
+        typer.echo(f"  - {key}")
+
+@app.command()
+def list_metrics():
+    """List all registered evaluation metrics."""
+    typer.echo("Registered Metrics:")
+    for key in METRICS.list():
+        typer.echo(f"  - {key}")
+
+@app.command()
+def list_loaders():
+    """List all registered data loaders."""
+    typer.echo("Registered Loaders:")
+    for key in LOADERS.list():
+        typer.echo(f"  - {key}")
 
 @app.command()
 def run(
